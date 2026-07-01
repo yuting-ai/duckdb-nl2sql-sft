@@ -1,0 +1,77 @@
+Local Eval Matrix: outputs/eval/final_matrix.csv
+Total rows: 100
+
+Metrics
+-------
+result_match: 92/100 = 0.920
+ordered_result_match: 82/100 = 0.820
+pred_execution_ok: 98/100 = 0.980
+gold_execution_ok: 100/100 = 1.000
+row_count_match: 96/100 = 0.960
+
+Failure Error Types
+-------------------
+none: 6/8 = 0.750
+column_not_found: 1/8 = 0.125
+unsupported_function: 1/8 = 0.125
+
+Failure Row Count Patterns
+--------------------------
+pred_rows=1 gold_rows=1 error=none: 3
+pred_rows=0 gold_rows=2 error=column_not_found: 1
+pred_rows=6 gold_rows=4 error=none: 1
+pred_rows=0 gold_rows=2 error=none: 1
+pred_rows=0 gold_rows=1504 error=unsupported_function: 1
+pred_rows=2 gold_rows=2 error=none: 1
+
+Failed Examples (first 8)
+----------------------------------------
+[1] What are the languages used by the least number of TV Channels and how many channels use it?
+  error_type: none
+  result_match=0 exec=1 row_count_match=1 pred_rows=1 gold_rows=1
+  pred_sql: SELECT LANGUAGE FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC LIMIT 1;
+  gold_sql: SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC NULLS FIRST LIMIT 1;
+
+[4] What is the best rank of losers across all matches?
+  error_type: none
+  result_match=0 exec=1 row_count_match=1 pred_rows=1 gold_rows=1
+  pred_sql: SELECT winner_rank FROM matches ORDER BY loser_rank DESC LIMIT 1;
+  gold_sql: SELECT MIN(loser_rank) FROM matches;
+
+[20] Show me the cost of the most recently performed treatment.
+  error_type: none
+  result_match=0 exec=1 row_count_match=1 pred_rows=1 gold_rows=1
+  pred_sql: SELECT MAX(cost_of_treatment) FROM Treatments;
+  gold_sql: SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1;
+
+[26] Find the id and weight of all pets whose age is older than 1.
+  error_type: column_not_found
+  result_match=0 exec=0 row_count_match=0 pred_rows=0 gold_rows=2
+  pred_sql: SELECT PetID, weight FROM Pets WHERE PetAge > 1;
+  gold_sql: SELECT petid, weight FROM pets WHERE pet_age > 1;
+  pred_error: Binder Error: Referenced column "PetAge" not found in FROM clause! Candidate bindings: "PetType", "PetID", "pet_age", "weight"  LINE 1: SELECT PetID, weight FROM Pets WHERE PetA...
+
+[48] Find the average life expectancy and total population for each continent where the average life expectancy is shorter than 72?
+  error_type: none
+  result_match=0 exec=1 row_count_match=0 pred_rows=6 gold_rows=4
+  pred_sql: SELECT AVG(LifeExpectancy), SUM(Population) FROM country WHERE LifeExpectancy < 72 GROUP BY Continent;
+  gold_sql: SELECT SUM(Population), AVG(LifeExpectancy), Continent FROM country GROUP BY Continent HAVING AVG(LifeExpectancy) < 72;
+
+[57] List the emails of the professionals who live in the state of Hawaii or the state of Wisconsin.
+  error_type: none
+  result_match=0 exec=1 row_count_match=0 pred_rows=0 gold_rows=2
+  pred_sql: SELECT email_address FROM professionals WHERE state = 'HI' OR state = 'WI';
+  gold_sql: SELECT email_address FROM Professionals WHERE state = 'Hawaii' OR state = 'Wisconsin';
+
+[69] How many total tours were there for each ranking date?
+  error_type: unsupported_function
+  result_match=0 exec=0 row_count_match=0 pred_rows=0 gold_rows=1504
+  pred_sql: SELECT DATE_TRUNC('day', ranking_date) AS day, SUM(tours) AS total_tours FROM rankings GROUP BY day ORDER BY day ASC;
+  gold_sql: SELECT SUM(tours), ranking_date FROM rankings GROUP BY ranking_date;
+  pred_error: Binder Error: No function matches the given name and argument types 'date_trunc(STRING_LITERAL, BIGINT)'. You might need to add explicit type casts. 	Candidate functions: 	date_...
+
+[93] List the maximum weight and type for each type of pet.
+  error_type: none
+  result_match=0 exec=1 row_count_match=1 pred_rows=2 gold_rows=2
+  pred_sql: SELECT PetType, MAX(weight), PetType FROM Pets GROUP BY PetType ORDER BY MAX(weight) DESC;
+  gold_sql: SELECT MAX(weight), petType FROM pets GROUP BY petType;

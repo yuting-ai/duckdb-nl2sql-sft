@@ -1,0 +1,15 @@
+accelerate
+datasets
+duckdb
+gradio
+langfuse
+langsmith
+pandas
+peft
+python-dotenv
+pyyaml
+torch
+transformers
+trl
+wandb
+

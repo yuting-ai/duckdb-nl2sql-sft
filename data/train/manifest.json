@@ -1,0 +1,47 @@
+{
+  "dataset_name": "duckdb_sql_sft_train",
+  "total_examples": 2027,
+  "train_examples": 1816,
+  "validation_examples": 211,
+  "hard_case_examples_added_to_train": 128,
+  "hard_case_duplicates_skipped": 0,
+  "base_dir": "data/sft_spider_exec_v1",
+  "hard_cases_path": "data/targeted_single_table_hard_cases/targeted_single_table_hard_cases_sft_examples.jsonl",
+  "files": {
+    "train": "duckdb_sql_sft_train.jsonl",
+    "validation": "duckdb_sql_sft_validation.jsonl"
+  },
+  "layer_counts": {
+    "duckdb_dialect": 200,
+    "multidomain_nl2sql": 400,
+    "spider_train_execution": 1000,
+    "targeted_aov_hard_cases": 30,
+    "targeted_grounding": 200,
+    "targeted_hard_cases": 80,
+    "targeted_result_grain": 200,
+    "targeted_single_table_hard_cases": 128
+  },
+  "hard_case_feature_counts": {
+    "filter_all_rows_no_limit": 8,
+    "global_avg_max_no_group_by": 8,
+    "having_aggregate_filter_not_where": 8,
+    "integer_year_between_distinct": 8,
+    "integer_year_or_filter": 8,
+    "least_common_group_with_count_limit": 8,
+    "max_min_order_matches_question": 8,
+    "min_max_order_matches_question": 8,
+    "most_common_group_requires_group_by": 8,
+    "per_group_average_output_order_avg_first": 8,
+    "per_group_count_output_order_count_first": 8,
+    "preserve_full_literal_values": 8,
+    "smallest_nullable_sort_limit_one": 8,
+    "sort_by_hidden_column_project_requested_only": 8,
+    "sort_by_hidden_metric_project_requested_only": 8,
+    "top_one_requested_column_only": 8
+  },
+  "notes": [
+    "Validation examples are copied from the base SFT dataset.",
+    "All targeted single-table hard cases are appended only to the training split.",
+    "The external Spider single-table execution benchmark is kept under data/eval and is not included in this training data."
+  ]
+}

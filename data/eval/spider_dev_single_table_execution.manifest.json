@@ -1,0 +1,49 @@
+{
+  "dataset_name": "spider_dev_single_table_execution",
+  "source_dataset": "official_spider_dev",
+  "total_examples": 100,
+  "candidate_examples_after_filtering": 414,
+  "sample_seed": 42,
+  "max_per_db_initial_pass": 10,
+  "verified_by_duckdb": true,
+  "verified_duckdb_version": "1.5.4",
+  "verification_mode": "single_table_execution_against_spider_duckdb",
+  "db_count": 19,
+  "db_counts": {
+    "battle_death": 4,
+    "car_1": 5,
+    "concert_singer": 6,
+    "course_teach": 6,
+    "cre_Doc_Template_Mgt": 5,
+    "dog_kennels": 3,
+    "employee_hire_evaluation": 5,
+    "flight_2": 3,
+    "museum_visit": 6,
+    "network_1": 4,
+    "orchestra": 6,
+    "pets_1": 6,
+    "poker_player": 8,
+    "singer": 7,
+    "student_transcripts_tracking": 2,
+    "tvshow": 8,
+    "voter_1": 5,
+    "world_1": 5,
+    "wta_1": 6
+  },
+  "build_stats": {
+    "seen": 1034,
+    "skipped_not_single_table": 490,
+    "skipped_missing_schema": 0,
+    "skipped_transpile": 0,
+    "skipped_not_select": 0,
+    "skipped_sqlglot_multi_table": 0,
+    "skipped_execution": 130,
+    "skipped_duplicate": 0
+  },
+  "execution_error_examples_kept_for_audit": 130,
+  "notes": [
+    "Only Spider dev examples with one FROM table, no joins, no nested SQL, and no set operations are kept.",
+    "The prompt schema includes only the referenced table, with no Relationships block.",
+    "Gold SQL is transpiled to DuckDB and executed against the converted DuckDB database."
+  ]
+}

@@ -1,0 +1,327 @@
+idx,question,base_result,adapter_result,change,base_pred_ok,adapter_pred_ok,base_error_type,adapter_error_type,base_pred_sql,adapter_pred_sql,gold_sql
+1,What are the average and maximum number of tickets bought in all visits?,1,1,both_correct,1,1,none,none,"SELECT AVG(Num_of_Ticket) AS Average_Tickets, MAX(Num_of_Ticket) AS Maximum_Tickets
+FROM visit;","SELECT AVG(Num_of_Ticket), MAX(Num_of_Ticket) FROM visit;","SELECT AVG(num_of_ticket), MAX(num_of_ticket) FROM visit;"
+2,"What are the different template type codes, and how many templates correspond to each?",1,1,both_correct,1,1,none,none,"SELECT Template_Type_Code, COUNT(*)
+FROM Templates
+GROUP BY Template_Type_Code
+ORDER BY COUNT(*) DESC;","SELECT Template_Type_Code, COUNT(*) FROM Templates GROUP BY Template_Type_Code;","SELECT template_type_code, COUNT(*) FROM Templates GROUP BY template_type_code;"
+3,What is the name of the singer who is worth the most?,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM singer
+WHERE Net_Worth_Millions = (SELECT MAX(Net_Worth_Millions) FROM singer)",SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1;,SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1;
+4,"What are the dog name, age and weight of the dogs that were abandoned? Note that 1 stands for yes, and 0 stands for no in the tables.",1,1,both_correct,1,1,none,none,"SELECT name, age, weight
+FROM Dogs
+WHERE abandoned_yn = '1'","SELECT name, age, weight FROM dogs WHERE abandoned_yn = 1;","SELECT name, age, weight FROM Dogs WHERE abandoned_yn = 1;"
+5,"What is the average, minimum, and maximum age for all French singers?",1,1,both_correct,1,1,none,none,"SELECT AVG(Age) AS avg_age, MIN(Age) AS min_age, MAX(Age) AS max_age
+FROM singer
+WHERE Country = 'France'","SELECT AVG(age), MIN(age), MAX(age) FROM singer WHERE country = 'France';","SELECT AVG(age), MIN(age), MAX(age) FROM singer WHERE country = 'France';"
+6,What are the distinct states and create time of all votes?,1,1,both_correct,1,1,none,none,"SELECT state, created
+FROM VOTES
+GROUP BY state, created
+ORDER BY state, created;","SELECT state, created FROM VOTES ORDER BY created NULLS FIRST;","SELECT DISTINCT state, created FROM votes;"
+7,Return the names of cities that have a population between 160000 and 900000 .,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM city
+WHERE Population BETWEEN 160000 AND 900000;",SELECT name FROM city WHERE population BETWEEN 160000 AND 900000;,SELECT name FROM city WHERE population BETWEEN 160000 AND 900000;
+8,What is the average age of the visitors whose membership level is not higher than 4?,1,1,both_correct,1,1,none,none,"SELECT AVG(Age)
+FROM visitor
+WHERE Level_of_membership <= 4;",SELECT AVG(Age) FROM visitor WHERE Level_of_membership <= 4;,SELECT AVG(age) FROM visitor WHERE Level_of_membership <= 4;
+9,What are the names of all high schoolers in grade 10?,1,1,both_correct,1,1,none,none,"SELECT name
+FROM Highschooler
+WHERE grade = 10;",SELECT name FROM highschooler WHERE grade = 10;,SELECT name FROM Highschooler WHERE grade = 10;
+10,What is the name of the singer with the largest net worth?,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM singer
+WHERE Net_Worth_Millions = (
+  SELECT MAX(Net_Worth_Millions)
+  FROM singer
+)",SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1;,SELECT Name FROM singer ORDER BY Net_Worth_Millions DESC LIMIT 1;
+11,"Return the record companies of orchestras, sorted descending by the years in which they were founded.",1,1,both_correct,1,1,none,none,"SELECT Record_Company
+FROM orchestra
+ORDER BY Year_of_Founded DESC;",SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC;,SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC;
+12,What are the names and descriptions of all the sections?,1,1,both_correct,1,1,none,none,"SELECT section_name, section_description
+FROM Sections
+ORDER BY section_name;","SELECT section_name, section_description FROM Sections;","SELECT section_name, section_description FROM Sections;"
+13,Return the maximum final tables made across all poker players who have earnings below 200000.,1,1,both_correct,1,1,none,none,"SELECT MAX(Final_Table_Made)
+FROM poker_player
+WHERE Earnings < 200000;",SELECT MAX(Final_Table_Made) FROM poker_player WHERE earnings < 200000;,SELECT MAX(Final_Table_Made) FROM poker_player WHERE Earnings < 200000;
+14,How many conductors are there?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM conductor;,SELECT COUNT(*) FROM conductor;,SELECT COUNT(*) FROM conductor;
+15,Find the type and weight of the youngest pet.,0,1,improved,1,1,none,none,"SELECT PetType, weight
+FROM Pets
+WHERE PetID = (
+  SELECT MIN(PetID)
+  FROM Pets
+)
+ORDER BY PetType, weight ASC;","SELECT PetType, weight FROM Pets ORDER BY pet_age NULLS FIRST LIMIT 1;","SELECT pettype, weight FROM pets ORDER BY pet_age NULLS FIRST LIMIT 1;"
+16,How many different results are there for the battles?,1,1,both_correct,1,1,none,none,SELECT COUNT(DISTINCT result) FROM battle;,SELECT COUNT(DISTINCT result) FROM battle;,SELECT COUNT(DISTINCT RESULT) FROM battle;
+17,What is the number of distinct languages used around the world?,1,1,both_correct,1,1,none,none,"SELECT COUNT(DISTINCT Language)
+FROM countrylanguage;",SELECT COUNT(DISTINCT Language) FROM countrylanguage;,SELECT COUNT(DISTINCT LANGUAGE) FROM countrylanguage;
+18,"Show name, country, age for all singers ordered by age from the oldest to the youngest.",1,1,both_correct,1,1,none,none,"SELECT Name, Country, Age
+FROM singer
+ORDER BY Age DESC;","SELECT T1.Name, T1.Country, T1.Age FROM singer AS T1 ORDER BY T1.Age DESC;","SELECT name, country, age FROM singer ORDER BY age DESC;"
+19,What is the best rank of losers across all matches?,0,0,both_wrong,0,1,table_not_found,none,SELECT winner_rank FROM best_of ORDER BY winner_rank DESC LIMIT 1,SELECT winner_rank FROM matches ORDER BY loser_rank DESC LIMIT 1;,SELECT MIN(loser_rank) FROM matches;
+20,List the name and tonnage ordered by in descending alphaetical order for the names.,1,1,both_correct,1,1,none,none,"SELECT name, tonnage
+FROM ship
+ORDER BY name DESC;","SELECT name, tonnage FROM ship ORDER BY name DESC;","SELECT name, tonnage FROM ship ORDER BY name DESC;"
+21,What are the names of the teachers who are aged either 32 or 33?,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM teacher
+WHERE Age IN (32, 33)",SELECT Name FROM teacher WHERE Age = 32 OR Age = 33;,SELECT Name FROM teacher WHERE Age = 32 OR Age = 33;
+22,"Return the name, location and district of all shops in descending order of number of products.",1,1,both_correct,1,1,none,none,"SELECT Name, Location, District
+FROM shop
+ORDER BY Number_products DESC;","SELECT name, location, district FROM shop ORDER BY Number_products DESC;","SELECT name, LOCATION, district FROM shop ORDER BY number_products DESC;"
+23,"Give the name, population, and head of state for the country that has the largest area.",1,1,both_correct,1,1,none,none,"SELECT Name, Population, HeadOfState
+FROM country
+WHERE SurfaceArea = (SELECT MAX(SurfaceArea) FROM country)","SELECT Name, Population, HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 1;","SELECT Name, population, HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 1;"
+24,How many museums were opened after 2013 or before 2008?,0,1,improved,0,1,type_conversion_error,none,"SELECT COUNT(*)
+FROM museum
+WHERE Open_Year >= '2013-01-01' AND Open_Year <= '2008-12-31'",SELECT COUNT(*) FROM museum WHERE Open_Year > 2013 OR Open_Year < 2008;,SELECT COUNT(*) FROM museum WHERE open_year > 2013 OR open_year < 2008;
+25,Show the name and the release year of the song by the youngest singer.,0,1,improved,1,1,none,none,"SELECT Song_Name, Song_release_year
+FROM singer
+WHERE Is_male = 'FALSE' AND Age = (SELECT MIN(Age) FROM singer)","SELECT Song_Name, Song_release_year FROM singer ORDER BY Age NULLS FIRST LIMIT 1;","SELECT song_name, song_release_year FROM singer ORDER BY age NULLS FIRST LIMIT 1;"
+26,How many flights do we have?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM flights;,SELECT COUNT(*) FROM flights;,SELECT COUNT(*) FROM FLIGHTS;
+27,How many total tours were there for each ranking date?,0,0,both_wrong,1,0,none,unsupported_function,"SELECT ranking_date, COUNT(DISTINCT tours) AS total_tours
+FROM rankings
+GROUP BY ranking_date;","SELECT DATE_TRUNC('day', ranking_date) AS day, SUM(tours) AS total_tours FROM rankings GROUP BY day ORDER BY day ASC;","SELECT SUM(tours), ranking_date FROM rankings GROUP BY ranking_date;"
+28,Show different citizenships and the maximum net worth of singers of each citizenship.,1,1,both_correct,1,1,none,none,"SELECT Citizenship, MAX(Net_Worth_Millions)
+FROM singer
+GROUP BY Citizenship;","SELECT Citizenship, MAX(Net_Worth_Millions) FROM singer GROUP BY Citizenship;","SELECT Citizenship, MAX(Net_Worth_Millions) FROM singer GROUP BY Citizenship;"
+29,Find the weight of the youngest dog.,0,1,improved,1,1,none,none,SELECT weight FROM Pets WHERE PetType = 'Dog' AND PetID = (SELECT MIN(PetID) FROM Pets WHERE PetType = 'Dog'),SELECT weight FROM pets WHERE pettype = 'dog' ORDER BY pet_age ASC NULLS FIRST LIMIT 1;,SELECT weight FROM pets ORDER BY pet_age NULLS FIRST LIMIT 1;
+30,How many distinct countries do players come from?,1,1,both_correct,1,1,none,none,"SELECT COUNT(DISTINCT country_code)
+FROM players;",SELECT COUNT(DISTINCT country_code) FROM players;,SELECT COUNT(DISTINCT country_code) FROM players;
+31,What are the first names and birth dates of players from the USA?,1,1,both_correct,1,1,none,none,"SELECT first_name, birth_date
+FROM players
+WHERE country_code = 'USA'","SELECT first_name, birth_date FROM players WHERE country_code = 'USA';","SELECT first_name, birth_date FROM players WHERE country_code = 'USA';"
+32,Find the average number of staff working for the museums that were open before 2009.,1,1,both_correct,1,1,none,none,"SELECT AVG(Num_of_Staff)
+FROM museum
+WHERE Open_Year < '2009'",SELECT AVG(Num_of_Staff) FROM museum WHERE Open_Year < 2009;,SELECT AVG(num_of_staff) FROM museum WHERE open_year < 2009;
+33,What is the age and hometown of every teacher?,0,1,improved,1,1,none,none,"SELECT Teacher_ID, Name, Age, Hometown
+FROM teacher
+ORDER BY Age, Hometown;","SELECT T1.age, T1.hometown FROM teacher AS T1;","SELECT Age, Hometown FROM teacher;"
+34,How many pets have a greater weight than 10?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM Pets WHERE weight > 10;,SELECT COUNT(*) FROM pets WHERE weight > 10;,SELECT COUNT(*) FROM pets WHERE weight > 10;
+35,What are all of the episodes ordered by ratings?,0,1,improved,1,1,none,none,"SELECT Episode, Rating, Share, Viewers_m, Weekly_Rank, Channel
+FROM TV_series
+ORDER BY Rating DESC;",SELECT Episode FROM TV_series ORDER BY Rating NULLS FIRST;,SELECT Episode FROM TV_series ORDER BY rating NULLS FIRST;
+36,List the first and last name of all players who are left / L hand in the order of birth date.,1,1,both_correct,1,1,none,none,"SELECT first_name, last_name
+FROM players
+WHERE hand = 'L'
+ORDER BY birth_date;","SELECT first_name, last_name FROM players WHERE hand = 'L' ORDER BY birth_date NULLS FIRST;","SELECT first_name, last_name FROM players WHERE hand = 'L' ORDER BY birth_date NULLS FIRST;"
+37,What is the maximum number of final tables made among poker players with earnings less than 200000?,1,1,both_correct,1,1,none,none,"SELECT MAX(Final_Table_Made)
+FROM poker_player
+WHERE Earnings < 200000;",SELECT MAX(Final_Table_Made) FROM poker_player WHERE earnings < 200000;,SELECT MAX(Final_Table_Made) FROM poker_player WHERE Earnings < 200000;
+38,What is the total count of teachers?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM teacher;,SELECT COUNT(*) FROM teacher;,SELECT COUNT(*) FROM teacher;
+39,What is the money rank of the poker player with the highest earnings?,0,1,improved,0,1,column_not_found,none,"SELECT Money_Rank
+FROM poker_player
+WHERE Earnings = (SELECT MAX(E) FROM poker_player WHERE E = Earnings)",SELECT Money_Rank FROM poker_player ORDER BY Earnings DESC LIMIT 1;,SELECT Money_Rank FROM poker_player ORDER BY Earnings DESC LIMIT 1;
+40,What are the minimum and maximum number of products across all the shops?,1,1,both_correct,1,1,none,none,"SELECT MIN(Number_products), MAX(Number_products)
+FROM shop;","SELECT MIN(Number_products), MAX(Number_products) FROM shop;","SELECT MIN(Number_products), MAX(Number_products) FROM shop;"
+41,List the record company shared by the most number of orchestras.,1,1,both_correct,1,1,none,none,"SELECT Record_Company
+FROM orchestra
+GROUP BY Record_Company
+ORDER BY COUNT(*) DESC
+LIMIT 1;",SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1;,SELECT Record_Company FROM orchestra GROUP BY Record_Company ORDER BY COUNT(*) DESC LIMIT 1;
+42,What are the languages used by the least number of TV Channels and how many channels use it?,1,0,regressed,1,1,none,none,"SELECT LANGUAGE, COUNT(*)
+FROM TV_Channel
+GROUP BY LANGUAGE
+ORDER BY COUNT(*) ASC
+LIMIT 1;",SELECT LANGUAGE FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC LIMIT 1;,"SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC NULLS FIRST LIMIT 1;"
+43,Find the average age of losers and winners of all matches.,0,1,improved,0,1,table_not_found,none,"SELECT AVG(loser_age) AS avg_loser_age, AVG(winner_age) AS avg_winner_age
+FROM best_of
+WHERE match_num > 0
+GROUP BY loser_age, winner_age
+ORDER BY avg_loser_age, avg_winner_age;","SELECT AVG(loser_age), AVG(winner_age) FROM matches;","SELECT AVG(loser_age), AVG(winner_age) FROM matches;"
+44,How many continents are there?,1,1,both_correct,1,1,none,none,SELECT COUNT(Continent) FROM continents;,SELECT COUNT(*) FROM continents;,SELECT COUNT(*) FROM CONTINENTS;
+45,Find the average life expectancy and total population for each continent where the average life expectancy is shorter than 72?,0,0,both_wrong,1,1,none,none,"SELECT 
+    Continent, 
+    AVG(LifeExpectancy) AS AverageLifeExpectancy, 
+    SUM(Population) AS TotalPopulation
+FROM 
+    country
+WHERE 
+    LifeExpectancy < 72
+GROUP BY 
+    Continent
+ORDER BY 
+    AverageLifeExpectancy DESC;","SELECT AVG(LifeExpectancy), SUM(Population) FROM country WHERE LifeExpectancy < 72 GROUP BY Continent;","SELECT SUM(Population), AVG(LifeExpectancy), Continent FROM country GROUP BY Continent HAVING AVG(LifeExpectancy) < 72;"
+46,What is the most commmon hometowns for teachers?,0,0,both_wrong,1,1,none,none,"SELECT Hometown
+FROM teacher
+GROUP BY Hometown
+ORDER BY COUNT(*) DESC
+LIMIT 1;",SELECT hometown FROM teacher GROUP BY hometown ORDER BY COUNT(*) DESC LIMIT 1;,SELECT Hometown FROM teacher GROUP BY Hometown ORDER BY COUNT(*) DESC LIMIT 1;
+47,Return the money rank of the player with the greatest earnings.,0,1,improved,0,1,column_not_found,none,"SELECT Money_Rank
+FROM poker_player
+WHERE Earnings = (SELECT MAX(E) FROM poker_player WHERE E = Earnings)",SELECT Money_Rank FROM poker_player ORDER BY Earnings DESC LIMIT 1;,SELECT Money_Rank FROM poker_player ORDER BY Earnings DESC LIMIT 1;
+48,How many high schoolers are in each grade?,1,1,both_correct,1,1,none,none,"SELECT grade, COUNT(*)
+FROM Highschooler
+GROUP BY grade;","SELECT grade, COUNT(*) FROM Highschooler GROUP BY grade;","SELECT grade, COUNT(*) FROM Highschooler GROUP BY grade;"
+49,"List the contestant numbers and names, ordered by contestant name descending.",0,1,improved,0,1,column_not_found,none,"SELECT contestant_number, contestant_name
+ORDER BY contestant_name DESC;","SELECT contestant_number, contestant_name FROM CONTESTANTS ORDER BY contestant_name DESC;","SELECT contestant_number, contestant_name FROM contestants ORDER BY contestant_name DESC;"
+50,Where is the youngest teacher from?,1,1,both_correct,1,1,none,none,"SELECT Hometown
+FROM teacher
+WHERE Age = (SELECT MIN(Age) FROM teacher)",SELECT hometown FROM teacher ORDER BY age ASC NULLS FIRST LIMIT 1;,SELECT Hometown FROM teacher ORDER BY Age ASC NULLS FIRST LIMIT 1;
+51,"Who is the first student to register? List the first name, middle name and last name.",1,1,both_correct,1,1,none,none,"SELECT first_name, middle_name, last_name
+FROM Students
+WHERE date_first_registered = (SELECT MIN(date_first_registered) FROM Students)","SELECT first_name, middle_name, last_name FROM students ORDER BY date_first_registered ASC NULLS FIRST LIMIT 1;","SELECT first_name, middle_name, last_name FROM Students ORDER BY date_first_registered ASC NULLS FIRST LIMIT 1;"
+52,"What are the names of conductors, sorted descending by the number of years they have worked?",1,1,both_correct,1,1,none,none,"SELECT Name
+FROM conductor
+ORDER BY Year_of_Work DESC;",SELECT Name FROM conductor ORDER BY Year_of_Work DESC;,SELECT Name FROM conductor ORDER BY Year_of_Work DESC;
+53,Return the number of flights.,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM flights;,SELECT COUNT(*) FROM flights;,SELECT COUNT(*) FROM FLIGHTS;
+54,How many templates do we have?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM Templates;,SELECT COUNT(*) FROM Templates;,SELECT COUNT(*) FROM Templates;
+55,What is the number of employees from each city?,1,1,both_correct,1,1,none,none,"SELECT City, COUNT(*)
+FROM employee
+GROUP BY City;","SELECT City, COUNT(*) FROM employee GROUP BY City;","SELECT COUNT(*), city FROM employee GROUP BY city;"
+56,How many airports do we have?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM airports;,SELECT COUNT(*) FROM airports;,SELECT COUNT(*) FROM AIRPORTS;
+57,In which years cars were produced weighing no less than 3000 and no more than 4000 ?,0,1,improved,0,1,unsupported_function,none,"SELECT DATE_TRUNC('year', cars_data.year)
+FROM cars_data
+WHERE cars_data.weight BETWEEN 3000 AND 4000;",SELECT DISTINCT YEAR FROM cars_data WHERE weight BETWEEN 3000 AND 4000;,SELECT DISTINCT year FROM cars_data WHERE weight BETWEEN 3000 AND 4000;
+58,What are the nationalities that are shared by at least two people?,1,1,both_correct,1,1,none,none,"SELECT Nationality
+FROM people
+GROUP BY Nationality
+HAVING COUNT(Nationality) > 1;",SELECT Nationality FROM people GROUP BY Nationality HAVING COUNT(*) >= 2;,SELECT Nationality FROM people GROUP BY Nationality HAVING COUNT(*) >= 2;
+59,How many states are there?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM AREA_CODE_STATE;,SELECT COUNT(*) FROM AREA_CODE_STATE;,SELECT COUNT(*) FROM area_code_state;
+60,What is the average number of injuries caused each time?,0,1,improved,1,1,none,none,SELECT AVG(injured) FROM death GROUP BY caused_by_ship_id;,"WITH event_totals AS (SELECT death.id, death.caused_by_ship_id, SUM(death.injured) AS total_injuries FROM death GROUP BY death.caused_by_ship_id, death.id) SELECT AVG(total_injuries) AS average_injuries FROM event_totals;",SELECT AVG(injured) FROM death;
+61,What is the version number and template type code for the template with version number later than 5?,1,1,both_correct,1,1,none,none,"SELECT Template_Type_Code, Version_Number
+FROM Templates
+WHERE Version_Number > 5","SELECT Version_Number, Template_Type_Code FROM Templates WHERE Version_Number > 5;","SELECT version_number, template_type_code FROM Templates WHERE version_number > 5;"
+62,What are the maximum and minimum values of area codes?,1,1,both_correct,1,1,none,none,"SELECT MIN(area_code), MAX(area_code)
+FROM AREA_CODE_STATE;","SELECT MAX(area_code), MIN(area_code) FROM AREA_CODE_STATE;","SELECT MAX(area_code), MIN(area_code) FROM area_code_state;"
+63,"For each citizenship, how many singers are from that country?",1,1,both_correct,1,1,none,none,"SELECT Citizenship, COUNT(Singer_ID)
+FROM singer
+GROUP BY Citizenship;","SELECT Citizenship, COUNT(*) FROM singer GROUP BY Citizenship;","SELECT Citizenship, COUNT(*) FROM singer GROUP BY Citizenship;"
+64,What are the names of the singers whose birth years are either 1948 or 1949?,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)",SELECT Name FROM singer WHERE Birth_Year = 1948 OR Birth_Year = 1949;,SELECT Name FROM singer WHERE Birth_Year = 1948 OR Birth_Year = 1949;
+65,What are the titles of the cartoons sorted alphabetically?,1,1,both_correct,1,1,none,none,"SELECT Title
+FROM Cartoon
+ORDER BY Title ASC;",SELECT Title FROM Cartoon ORDER BY Title NULLS FIRST;,SELECT Title FROM Cartoon ORDER BY title NULLS FIRST;
+66,"For each language, list the number of TV Channels that use it.",1,1,both_correct,1,1,none,none,"SELECT Language, COUNT(*)
+FROM TV_Channel
+GROUP BY Language;","SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE;","SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE;"
+67,"What are the ids, names, and descriptions for all documents?",1,1,both_correct,1,1,none,none,"SELECT Document_ID, Document_Name, Document_Description
+FROM Documents
+ORDER BY Document_ID;","SELECT Document_ID, Document_Name, Document_Description FROM Documents;","SELECT document_id, document_name, document_description FROM Documents;"
+68,List the names and birth dates of people in ascending alphabetical order of name.,1,1,both_correct,1,1,none,none,"SELECT Name, Birth_Date
+FROM people
+ORDER BY Name ASC;","SELECT Name, Birth_Date FROM people ORDER BY Name NULLS FIRST;","SELECT Name, Birth_Date FROM people ORDER BY Name ASC NULLS FIRST;"
+69,Find the id and weight of all pets whose age is older than 1.,0,0,both_wrong,0,0,column_not_found,column_not_found,"SELECT PetID, weight
+FROM Pets
+WHERE PetAge > 1;","SELECT PetID, weight FROM Pets WHERE PetAge > 1;","SELECT petid, weight FROM pets WHERE pet_age > 1;"
+70,What is the minimum weight of the car with 8 cylinders produced in 1974 ?,1,1,both_correct,1,1,none,none,"SELECT MIN(Weight)
+FROM cars_data
+WHERE Cylinders = 8
+AND Year = 1974;",SELECT MIN(Weight) FROM cars_data WHERE Cylinders = 8 AND YEAR = 1974;,SELECT MIN(weight) FROM cars_data WHERE cylinders = 8 AND year = 1974;
+71,What is the average weight for each type of pet?,1,1,both_correct,1,1,none,none,"SELECT PetType, AVG(weight)
+FROM Pets
+GROUP BY PetType;","SELECT PetType, AVG(weight) FROM Pets GROUP BY PetType;","SELECT AVG(weight), pettype FROM pets GROUP BY pettype;"
+72,Show me the cost of the most recently performed treatment.,0,0,both_wrong,1,1,none,none,"SELECT MAX(cost_of_treatment)
+FROM Treatments
+WHERE dog_id = (SELECT dog_id FROM Treatments ORDER BY dog_id DESC LIMIT 1);",SELECT MAX(cost_of_treatment) FROM Treatments;,SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1;
+73,What are the name and results of the battles when the bulgarian commander is not 'Boril',1,1,both_correct,1,1,none,none,"SELECT name, result
+FROM battle
+WHERE bulgarian_commander <> 'Boril'","SELECT name, result FROM battle WHERE bulgarian_commander <> 'Boril';","SELECT name, RESULT FROM battle WHERE bulgarian_commander <> 'Boril';"
+74,List the maximum weight and type for each type of pet.,0,0,both_wrong,1,1,none,none,"SELECT PetType, MAX(weight) AS MaxWeight, MAX(weight) AS MaxWeightType
+FROM Pets
+GROUP BY PetType;","SELECT PetType, MAX(weight), PetType FROM Pets GROUP BY PetType ORDER BY MAX(weight) DESC;","SELECT MAX(weight), petType FROM pets GROUP BY petType;"
+75,What is the most common nationality of people?,1,1,both_correct,1,1,none,none,"SELECT Nationality
+FROM people
+GROUP BY Nationality
+ORDER BY COUNT(*) DESC
+LIMIT 1;",SELECT Nationality FROM people GROUP BY Nationality ORDER BY COUNT(*) DESC LIMIT 1;,SELECT Nationality FROM people GROUP BY Nationality ORDER BY COUNT(*) DESC LIMIT 1;
+76,find the pixel aspect ratio and nation of the tv channels that do not use English.,1,1,both_correct,1,1,none,none,"SELECT TV_Channel.Pixel_aspect_ratio_PAR, TV_Channel.Country
+FROM TV_Channel
+WHERE TV_Channel.Language != 'English'","SELECT pixel_aspect_ratio_PAR, country FROM TV_Channel WHERE language <> 'English';","SELECT Pixel_aspect_ratio_PAR, country FROM tv_channel WHERE LANGUAGE <> 'English';"
+77,Show the name of teachers aged either 32 or 33?,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM teacher
+WHERE Age IN ('32', '33');",SELECT Name FROM teacher WHERE Age = 32 OR Age = 33;,SELECT Name FROM teacher WHERE Age = 32 OR Age = 33;
+78,What is the most common singer citizenship ?,1,1,both_correct,1,1,none,none,"SELECT Citizenship
+FROM singer
+GROUP BY Citizenship
+ORDER BY COUNT(*) DESC
+LIMIT 1;",SELECT Citizenship FROM singer GROUP BY Citizenship ORDER BY COUNT(*) DESC LIMIT 1;,SELECT citizenship FROM singer GROUP BY citizenship ORDER BY COUNT(*) DESC LIMIT 1;
+79,How many visitors below age 30 are there?,1,1,both_correct,1,1,none,none,"SELECT COUNT(*)
+FROM visitor
+WHERE Age < 30;",SELECT COUNT(*) FROM visitor WHERE age < 30;,SELECT COUNT(*) FROM visitor WHERE age < 30;
+80,What are all the makers and models?,1,1,both_correct,1,1,none,none,"SELECT Maker, Model
+FROM model_list
+ORDER BY Maker, Model","SELECT Maker, Model FROM model_list;","SELECT Maker, Model FROM MODEL_LIST;"
+81,Show the name of singers whose birth year is either 1948 or 1949?,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM singer
+WHERE Birth_Year IN (1948, 1949)",SELECT Name FROM singer WHERE Birth_Year = 1948 OR Birth_Year = 1949;,SELECT Name FROM singer WHERE Birth_Year = 1948 OR Birth_Year = 1949;
+82,Count the number of paragraphs.,1,1,both_correct,1,1,none,none,"SELECT COUNT(DISTINCT Paragraph_ID)
+FROM Paragraphs;",SELECT COUNT(*) FROM Paragraphs;,SELECT COUNT(*) FROM Paragraphs;
+83,How many concerts are there in year 2014 or 2015?,0,1,improved,0,1,column_not_found,none,"SELECT COUNT(*)
+FROM concert
+WHERE YEAR(concert_Date) = 2014 OR YEAR(concert_Date) = 2015;",SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015;,SELECT COUNT(*) FROM concert WHERE YEAR = 2014 OR YEAR = 2015;
+84,What is the name and capacity for the stadium with highest average attendance?,1,1,both_correct,1,1,none,none,"SELECT Name, Capacity
+FROM Stadium
+WHERE Average = (SELECT MAX(Average) FROM Stadium)","SELECT Name, Capacity FROM stadium ORDER BY Average DESC LIMIT 1;","SELECT name, capacity FROM stadium ORDER BY average DESC LIMIT 1;"
+85,List the language used least number of TV Channel. List language and number of TV Channel.,1,1,both_correct,1,1,none,none,"SELECT Language, COUNT(*)
+FROM TV_Channel
+GROUP BY Language
+ORDER BY COUNT(*) ASC
+LIMIT 1;","SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC LIMIT 1;","SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC NULLS FIRST LIMIT 1;"
+86,What is last date created of votes from the state 'CA'?,1,1,both_correct,1,1,none,none,"SELECT created
+FROM VOTES
+WHERE state = 'CA'
+ORDER BY created DESC
+LIMIT 1;",SELECT created FROM VOTES WHERE state = 'CA' ORDER BY created DESC LIMIT 1;,SELECT MAX(created) FROM votes WHERE state = 'CA';
+87,Count the number of likes for each student id.,1,1,both_correct,1,1,none,none,"SELECT student_id, COUNT(*) AS num_likes
+FROM Likes
+GROUP BY student_id;","SELECT student_id, COUNT(*) AS likes_count FROM Likes GROUP BY student_id ORDER BY likes_count DESC;","SELECT student_id, COUNT(*) FROM Likes GROUP BY student_id;"
+88,Count the number of employees,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM employee;,SELECT COUNT(*) FROM employee;,SELECT COUNT(*) FROM employee;
+89,What is the country with the most number of TV Channels and how many does it have?,1,1,both_correct,1,1,none,none,"SELECT Country, COUNT(*)
+FROM TV_Channel
+GROUP BY Country
+ORDER BY COUNT(*) DESC
+LIMIT 1;","SELECT COUNT(*), Country FROM TV_Channel GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1;","SELECT Country, COUNT(*) FROM TV_Channel GROUP BY Country ORDER BY COUNT(*) DESC LIMIT 1;"
+90,"What are the name, independence year, and surface area of the country with the smallest population?",0,1,improved,1,1,none,none,"SELECT Name, IndepYear, SurfaceArea
+FROM country
+WHERE Population = (SELECT MIN(Population) FROM country)
+ORDER BY SurfaceArea ASC;","SELECT Name, IndepYear, SurfaceArea FROM country ORDER BY Population NULLS FIRST LIMIT 1;","SELECT Name, SurfaceArea, IndepYear FROM country ORDER BY Population NULLS FIRST LIMIT 1;"
+91,List the name of the conductor with the most years of work.,1,1,both_correct,1,1,none,none,"SELECT Name
+FROM conductor
+ORDER BY Year_of_Work DESC
+LIMIT 1;",SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1;,SELECT Name FROM conductor ORDER BY Year_of_Work DESC LIMIT 1;
+92,What are the record companies of orchestras in descending order of years in which they were founded?,1,1,both_correct,1,1,none,none,"SELECT Record_Company
+FROM orchestra
+ORDER BY Year_of_Founded DESC;",SELECT Record_Company FROM orchestra ORDER BY YEAR_OF_FOUNDED DESC;,SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC;
+93,Return the average earnings across all poker players.,1,1,both_correct,1,1,none,none,SELECT AVG(Earnings) FROM poker_player;,SELECT AVG(earnings) FROM poker_player;,SELECT AVG(Earnings) FROM poker_player;
+94,How many countries are listed?,1,1,both_correct,1,1,none,none,SELECT COUNT(*) FROM countries;,SELECT COUNT(*) FROM countries;,SELECT COUNT(*) FROM COUNTRIES;
+95,What is minimum and maximum share of TV series?,1,1,both_correct,1,1,none,none,"SELECT MIN(Share) AS Min_Share, MAX(Share) AS Max_Share
+FROM TV_series;","SELECT MIN(Share), MAX(Share) FROM TV_series;","SELECT MAX(SHARE), MIN(SHARE) FROM TV_series;"
+96,List the emails of the professionals who live in the state of Hawaii or the state of Wisconsin.,0,0,both_wrong,0,1,syntax_error,none,"SELECT email_address
+FROM Professionals
+WHERE state IN ('HI', 'WI')
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LIKE '%@%'
+AND email_address LI",SELECT email_address FROM professionals WHERE state = 'HI' OR state = 'WI';,SELECT email_address FROM Professionals WHERE state = 'Hawaii' OR state = 'Wisconsin';
+97,How many shops are there in each location?,1,1,both_correct,1,1,none,none,"SELECT Location, COUNT(Shop_ID)
+FROM shop
+GROUP BY Location;","SELECT LOCATION, COUNT(*) FROM shop GROUP BY LOCATION;","SELECT COUNT(*), LOCATION FROM shop GROUP BY LOCATION;"
+98,Which grade has the most high schoolers?,1,1,both_correct,1,1,none,none,"SELECT grade
+FROM Highschooler
+GROUP BY grade
+ORDER BY COUNT(*) DESC
+LIMIT 1;",SELECT grade FROM Highschooler GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1;,SELECT grade FROM Highschooler GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1;
+99,What is the name and capacity for the stadium with the highest average attendance?,1,1,both_correct,1,1,none,none,"SELECT Name, Capacity
+FROM Stadium
+WHERE Average = (SELECT MAX(Average) FROM Stadium)","SELECT Name, Capacity FROM stadium ORDER BY Average DESC LIMIT 1;","SELECT name, capacity FROM stadium ORDER BY average DESC LIMIT 1;"
+100,"Find the name and membership level of the visitors whose membership level is higher than 4, and sort by their age from old to young.",1,1,both_correct,1,1,none,none,"SELECT Name, Level_of_membership
+FROM visitor
+WHERE Level_of_membership > 4
+ORDER BY Age ASC;","SELECT T1.Name, T2.Level_of_membership FROM visitor AS T1 JOIN visitor AS T2 ON T1.ID = T2.ID WHERE T2.Level_of_membership > 4 ORDER BY T1.Age NULLS FIRST;","SELECT name, Level_of_membership FROM visitor WHERE Level_of_membership > 4 ORDER BY age DESC;"

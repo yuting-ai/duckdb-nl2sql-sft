@@ -1,0 +1,22 @@
+index,question,db_path,result_match,ordered_result_match,pred_execution_ok,gold_execution_ok,row_count_match,pred_error_type,pred_row_count,gold_row_count,pred_sql,gold_sql,pred_error,gold_error,raw_output
+1,What are the languages used by the least number of TV Channels and how many channels use it?,data/eval/spider_single_table_duckdb/tvshow.duckdb,0,0,1,1,1,none,1,1,SELECT LANGUAGE FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC LIMIT 1;,"SELECT LANGUAGE, COUNT(*) FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC NULLS FIRST LIMIT 1;",,,SELECT LANGUAGE FROM TV_Channel GROUP BY LANGUAGE ORDER BY COUNT(*) ASC LIMIT 1;
+4,What is the best rank of losers across all matches?,data/eval/spider_single_table_duckdb/wta_1.duckdb,0,0,1,1,1,none,1,1,SELECT winner_rank FROM matches ORDER BY loser_rank DESC LIMIT 1;,SELECT MIN(loser_rank) FROM matches;,,,SELECT winner_rank FROM matches ORDER BY loser_rank DESC LIMIT 1;
+20,Show me the cost of the most recently performed treatment.,data/eval/spider_single_table_duckdb/dog_kennels.duckdb,0,0,1,1,1,none,1,1,SELECT MAX(cost_of_treatment) FROM Treatments;,SELECT cost_of_treatment FROM Treatments ORDER BY date_of_treatment DESC LIMIT 1;,,,SELECT MAX(cost_of_treatment) FROM Treatments;
+26,Find the id and weight of all pets whose age is older than 1.,data/eval/spider_single_table_duckdb/pets_1.duckdb,0,0,0,1,0,column_not_found,0,2,"SELECT PetID, weight FROM Pets WHERE PetAge > 1;","SELECT petid, weight FROM pets WHERE pet_age > 1;","Binder Error: Referenced column ""PetAge"" not found in FROM clause!
+Candidate bindings: ""PetType"", ""PetID"", ""pet_age"", ""weight""
+
+LINE 1: SELECT PetID, weight FROM Pets WHERE PetAge > 1;
+                                             ^",,"SELECT PetID, weight FROM Pets WHERE PetAge > 1;"
+48,Find the average life expectancy and total population for each continent where the average life expectancy is shorter than 72?,data/eval/spider_single_table_duckdb/world_1.duckdb,0,0,1,1,0,none,6,4,"SELECT AVG(LifeExpectancy), SUM(Population) FROM country WHERE LifeExpectancy < 72 GROUP BY Continent;","SELECT SUM(Population), AVG(LifeExpectancy), Continent FROM country GROUP BY Continent HAVING AVG(LifeExpectancy) < 72;",,,"SELECT AVG(LifeExpectancy), SUM(Population) FROM country WHERE LifeExpectancy < 72 GROUP BY Continent;"
+57,List the emails of the professionals who live in the state of Hawaii or the state of Wisconsin.,data/eval/spider_single_table_duckdb/dog_kennels.duckdb,0,0,1,1,0,none,0,2,SELECT email_address FROM professionals WHERE state = 'HI' OR state = 'WI';,SELECT email_address FROM Professionals WHERE state = 'Hawaii' OR state = 'Wisconsin';,,,SELECT email_address FROM professionals WHERE state = 'HI' OR state = 'WI';
+69,How many total tours were there for each ranking date?,data/eval/spider_single_table_duckdb/wta_1.duckdb,0,0,0,1,0,unsupported_function,0,1504,"SELECT DATE_TRUNC('day', ranking_date) AS day, SUM(tours) AS total_tours FROM rankings GROUP BY day ORDER BY day ASC;","SELECT SUM(tours), ranking_date FROM rankings GROUP BY ranking_date;","Binder Error: No function matches the given name and argument types 'date_trunc(STRING_LITERAL, BIGINT)'. You might need to add explicit type casts.
+	Candidate functions:
+	date_trunc(VARCHAR, DATE) -> TIMESTAMP
+	date_trunc(VARCHAR, INTERVAL) -> INTERVAL
+	date_trunc(VARCHAR, TIMESTAMP) -> TIMESTAMP
+	date_trunc(VARCHAR, TIMESTAMP WITH TIME ZONE) -> TIMESTAMP WITH TIME ZONE
+
+
+LINE 1: SELECT DATE_TRUNC('day', ranking_date) AS day, SUM(tours) AS total...
+               ^",,"SELECT DATE_TRUNC('day', ranking_date) AS day, SUM(tours) AS total_tours FROM rankings GROUP BY day ORDER BY day ASC;"
+93,List the maximum weight and type for each type of pet.,data/eval/spider_single_table_duckdb/pets_1.duckdb,0,0,1,1,1,none,2,2,"SELECT PetType, MAX(weight), PetType FROM Pets GROUP BY PetType ORDER BY MAX(weight) DESC;","SELECT MAX(weight), petType FROM pets GROUP BY petType;",,,"SELECT PetType, MAX(weight), PetType FROM Pets GROUP BY PetType ORDER BY MAX(weight) DESC;"
