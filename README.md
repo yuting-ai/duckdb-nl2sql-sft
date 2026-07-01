@@ -38,11 +38,11 @@ gold_execution_ok: 100/100 = 1.000
 row_count_match: 96/100 = 0.960
 ```
 
-Base-vs-adapter comparison on the same 100-example execution benchmark:
+Base-vs-adapter comparison view on the same 100-example execution benchmark:
 
 ```text
-Base SmolLM2-1.7B-Instruct result_match: 78/100 = 0.780
-LoRA adapter result_match:                 91/100 = 0.910
+Base SmolLM2-1.7B-Instruct result_match: 0.79
+LoRA adapter result_match:                 0.91
 ```
 
 The comparison CSV is kept at:
@@ -53,19 +53,9 @@ outputs/eval/base_vs_adapter_comparison.csv
 
 ## Model Comparison Figure
 
-Add the fine-tuning comparison chart here.
+The chart below compares the fine-tuned adapter against the base model on the same 100-example single-table execution benchmark.
 
-Suggested path:
-
-```text
-docs/images/model-comparison.png
-```
-
-Suggested Markdown:
-
-```markdown
-![Base vs fine-tuned adapter comparison](docs/images/model-comparison.png)
-```
+![Base vs fine-tuned adapter comparison](docs/images/model-comparison.svg)
 
 ## Scope
 
@@ -520,4 +510,3 @@ The remaining failures are concentrated in a small number of SQL reasoning patte
 - duplicated or missing projected columns in grouped results
 
 These are better addressed with targeted SFT data than by adding longer prompt rules.
-
