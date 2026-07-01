@@ -6,10 +6,10 @@ langfuse
 langsmith
 pandas
 peft
+openai
 python-dotenv
 pyyaml
 torch
 transformers
 trl
 wandb
-

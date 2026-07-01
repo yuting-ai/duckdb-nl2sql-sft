@@ -387,6 +387,63 @@ The LangSmith evaluator uses the same execution evaluator functions as local eva
 
 Local evaluation remains the source of truth for final scores because it writes a complete matrix with predicted SQL, gold SQL, execution results, row counts, and error diagnostics.
 
+### Backfill LLM-as-Judge Feedback
+
+If an experiment has already been run in LangSmith, the SQL model does not need to be rerun. Export the existing LangSmith experiment table as CSV, then use `scripts/judge.py` to call a judge model and write judge feedback back to the original LangSmith runs.
+
+Dry-run CSV parsing without calling a judge model:
+
+```bash
+python scripts/judge.py \
+  --input path/to/langsmith_experiment_export.csv \
+  --dry-run \
+  --limit 3
+```
+
+Run the judge locally and save a JSONL audit file:
+
+```bash
+python scripts/judge.py \
+  --input path/to/langsmith_experiment_export.csv \
+  --model gpt-4o-mini \
+  --output outputs/eval/langsmith_judge_results.jsonl
+```
+
+Run the judge and upload feedback to the existing LangSmith runs:
+
+```bash
+python scripts/judge.py \
+  --input path/to/langsmith_experiment_export.csv \
+  --model gpt-4o-mini \
+  --output outputs/eval/langsmith_judge_results.jsonl \
+  --upload
+```
+
+The script writes these feedback keys:
+
+```text
+llm_judge.correct
+llm_judge.error_type
+llm_judge.severity
+```
+
+The judge error labels are:
+
+```text
+correct
+wrong_projection
+wrong_filter
+wrong_aggregation
+wrong_grouping
+wrong_order_or_limit
+wrong_literal_value
+schema_grounding_error
+unsupported_or_invalid_sql
+other_semantic_error
+```
+
+This evaluator is intended for error analysis, not as a replacement for execution-based `result_match`.
+
 ## Langfuse
 
 Langfuse integration is available for local execution traces and scores:
