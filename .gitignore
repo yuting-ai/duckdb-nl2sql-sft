@@ -28,9 +28,12 @@ outputs/*
 !outputs/adapter/
 !outputs/adapter/**
 !outputs/eval/
+outputs/eval/*
 !outputs/eval/final_failures.csv
 !outputs/eval/final_matrix.csv
 !outputs/eval/final_matrix.jsonl
 !outputs/eval/final_report.txt
 !outputs/eval/base_vs_adapter_comparison.csv
-
+!outputs/langsmith_exports/
+outputs/langsmith_exports/*
+!outputs/langsmith_exports/README.md
