@@ -193,6 +193,37 @@ def feedback_id(run_id: str, key: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{run_id}:{key}"))
 
 
+def upsert_feedback(
+    client: LangSmithClient,
+    *,
+    run_id: str,
+    key: str,
+    score: bool | float | int | None = None,
+    value: str | bool | dict[str, Any] | None = None,
+    comment: str | None = None,
+) -> None:
+    current_feedback_id = feedback_id(run_id, key)
+    try:
+        client.read_feedback(current_feedback_id)
+    except Exception:
+        client.create_feedback(
+            run_id=run_id,
+            key=key,
+            score=score,
+            value=value,
+            comment=comment,
+            feedback_id=current_feedback_id,
+        )
+        return
+
+    client.update_feedback(
+        feedback_id=current_feedback_id,
+        score=score,
+        value=value,
+        comment=comment,
+    )
+
+
 def upload_feedback(client: LangSmithClient, row: dict[str, Any], judge: dict[str, Any]) -> None:
     comment = json.dumps(
         {
@@ -204,27 +235,27 @@ def upload_feedback(client: LangSmithClient, row: dict[str, Any], judge: dict[st
     )
     run_id = row["run_id"]
 
-    client.create_feedback(
+    upsert_feedback(
+        client,
         run_id=run_id,
         key=f"{JUDGE_KEY_PREFIX}.correct",
         score=judge["judge_correct"],
-        value={"judge_correct": judge["judge_correct"]},
+        value="correct" if judge["judge_correct"] else "incorrect",
         comment=comment,
-        feedback_id=feedback_id(run_id, f"{JUDGE_KEY_PREFIX}.correct"),
     )
-    client.create_feedback(
+    upsert_feedback(
+        client,
         run_id=run_id,
         key=f"{JUDGE_KEY_PREFIX}.error_type",
         value=judge["judge_error_type"],
         comment=comment,
-        feedback_id=feedback_id(run_id, f"{JUDGE_KEY_PREFIX}.error_type"),
     )
-    client.create_feedback(
+    upsert_feedback(
+        client,
         run_id=run_id,
         key=f"{JUDGE_KEY_PREFIX}.severity",
         value=judge["severity"],
         comment=comment,
-        feedback_id=feedback_id(run_id, f"{JUDGE_KEY_PREFIX}.severity"),
     )
 
 
@@ -235,18 +266,68 @@ def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
             file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def load_judged_rows(path: Path, limit: int | None) -> list[dict[str, Any]]:
+    rows = []
+    with path.open("r", encoding="utf-8") as file:
+        for line_number, line in enumerate(file, start=1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            missing = [
+                key
+                for key in ("run_id", "question", "pred_sql", "gold_sql", "judge")
+                if key not in row
+            ]
+            if missing:
+                raise ValueError(f"{path}:{line_number} is missing required fields: {', '.join(missing)}")
+            rows.append(row)
+            if limit is not None and len(rows) >= limit:
+                break
+    return rows
+
+
+def upload_existing_judged_rows(path: Path, limit: int | None) -> None:
+    rows = load_judged_rows(path, limit)
+    client = LangSmithClient()
+    print(f"Loaded {len(rows)} judged rows from {path}")
+    print("Uploading scalar feedback values; existing feedback with the same ids will be updated.")
+    for index, row in enumerate(rows, start=1):
+        upload_feedback(client, row, row["judge"])
+        judge = row["judge"]
+        print(
+            f"[{index}/{len(rows)}] uploaded "
+            f"run_id={row['run_id']} "
+            f"correct={judge['judge_correct']} "
+            f"type={judge['judge_error_type']}"
+        )
+    print("Uploaded existing judge feedback to LangSmith.")
+
+
 def main() -> int:
     load_dotenv()
 
     parser = argparse.ArgumentParser(description="Backfill LLM-as-judge feedback onto existing LangSmith runs.")
-    parser.add_argument("--input", type=Path, required=True, help="LangSmith experiment CSV export.")
+    parser.add_argument("--input", type=Path, default=None, help="LangSmith experiment CSV export.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Local JSONL judge result output.")
+    parser.add_argument(
+        "--upload-existing",
+        type=Path,
+        default=None,
+        help="Upload an existing judge JSONL file to LangSmith without calling the judge model.",
+    )
     parser.add_argument("--model", default=os.getenv("JUDGE_MODEL", DEFAULT_MODEL), help="Judge model name for the OpenAI-compatible API.")
     parser.add_argument("--base-url", default=os.getenv("OPENAI_BASE_URL"), help="Optional OpenAI-compatible base URL.")
     parser.add_argument("--limit", type=int, default=None, help="Optional row limit for testing.")
     parser.add_argument("--dry-run", action="store_true", help="Parse CSV and print sample rows without calling the judge model.")
     parser.add_argument("--upload", action="store_true", help="Upload judge feedback to LangSmith runs.")
     args = parser.parse_args()
+
+    if args.upload_existing is not None:
+        upload_existing_judged_rows(args.upload_existing, args.limit)
+        return 0
+
+    if args.input is None:
+        parser.error("--input is required unless --upload-existing is set.")
 
     rows = load_rows(args.input, args.limit)
     print(f"Loaded {len(rows)} rows from {args.input}")

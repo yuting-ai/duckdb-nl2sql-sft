@@ -1,0 +1,43 @@
+{
+  "source_file": "outputs/eval/langsmith_judge_results.jsonl",
+  "note": "Summary only. Raw LangSmith judge JSONL is kept local because it contains LangSmith run ids.",
+  "total_examples": 100,
+  "execution_eval": {
+    "metric": "result_match",
+    "correct": 92,
+    "total": 100,
+    "score": 0.92
+  },
+  "llm_judge": {
+    "metric": "judge_correct",
+    "correct": 92,
+    "total": 100,
+    "score": 0.92,
+    "judge_error_type_counts": {
+      "correct": 92,
+      "wrong_aggregation": 3,
+      "wrong_grouping": 1,
+      "wrong_projection": 1,
+      "wrong_filter": 1,
+      "wrong_literal_value": 1,
+      "wrong_order_or_limit": 1
+    },
+    "severity_counts": {
+      "none": 92,
+      "major": 7,
+      "minor": 1
+    }
+  },
+  "sample_level_comparison": {
+    "same_overall_score": true,
+    "fully_same_failed_examples": false,
+    "both_wrong_count": 5,
+    "execution_wrong_llm_judge_correct": [26, 69, 93],
+    "llm_judge_wrong_execution_correct": [6, 60, 100]
+  },
+  "recommended_interpretation": {
+    "primary_metric": "execution result_match",
+    "diagnostic_metric": "llm_judge",
+    "reason": "Execution evaluation is deterministic and database-grounded. LLM-as-judge is useful for semantic error analysis but can miss execution-only failures or flag latent semantic risks that the current database data does not expose."
+  }
+}

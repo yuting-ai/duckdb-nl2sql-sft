@@ -34,6 +34,7 @@ outputs/eval/*
 !outputs/eval/final_matrix.jsonl
 !outputs/eval/final_report.txt
 !outputs/eval/base_vs_adapter_comparison.csv
+!outputs/eval/langsmith_judge_summary.json
 !outputs/langsmith_exports/
 outputs/langsmith_exports/*
 !outputs/langsmith_exports/README.md

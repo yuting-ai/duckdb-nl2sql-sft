@@ -38,6 +38,20 @@ gold_execution_ok: 100/100 = 1.000
 row_count_match: 96/100 = 0.960
 ```
 
+LLM-as-judge summary on the same LangSmith experiment:
+
+```text
+llm_judge.correct: 92/100 = 0.920
+major semantic issues: 7
+minor semantic issues: 1
+```
+
+The overall LLM-as-judge score matches execution `result_match`, but the failed examples are not identical. A compact summary is kept at:
+
+```text
+outputs/eval/langsmith_judge_summary.json
+```
+
 Base-vs-adapter comparison view on the same 100-example execution benchmark:
 
 ```text
@@ -391,6 +405,17 @@ Local evaluation remains the source of truth for final scores because it writes 
 
 If an experiment has already been run in LangSmith, the SQL model does not need to be rerun. Export the existing LangSmith experiment table as CSV, then use `scripts/judge.py` to call a judge model and write judge feedback back to the original LangSmith runs.
 
+The judge compares the question, schema prompt, gold SQL, and predicted SQL, then returns a structured JSON verdict:
+
+```json
+{
+  "judge_correct": true,
+  "judge_error_type": "correct",
+  "severity": "none",
+  "explanation": "short explanation"
+}
+```
+
 Dry-run CSV parsing without calling a judge model:
 
 ```bash
@@ -419,6 +444,13 @@ python scripts/judge.py \
   --upload
 ```
 
+If the judge JSONL has already been generated, upload it without calling the judge model again:
+
+```bash
+python scripts/judge.py \
+  --upload-existing outputs/eval/langsmith_judge_results.jsonl
+```
+
 The script writes these feedback keys:
 
 ```text
@@ -426,6 +458,8 @@ llm_judge.correct
 llm_judge.error_type
 llm_judge.severity
 ```
+
+Feedback is uploaded with deterministic feedback IDs, so rerunning an upload updates the existing judge feedback instead of creating duplicate feedback rows.
 
 The judge error labels are:
 
@@ -442,7 +476,39 @@ unsupported_or_invalid_sql
 other_semantic_error
 ```
 
-This evaluator is intended for error analysis, not as a replacement for execution-based `result_match`.
+Current judge result summary:
+
+```text
+llm_judge.correct: 92/100
+
+judge_error_type counts:
+correct: 92
+wrong_aggregation: 3
+wrong_grouping: 1
+wrong_projection: 1
+wrong_filter: 1
+wrong_literal_value: 1
+wrong_order_or_limit: 1
+```
+
+Comparison with execution evaluation:
+
+```text
+execution result_match: 92/100
+llm_judge.correct:      92/100
+
+both wrong:                         5 examples
+execution wrong, judge correct:     #26, #69, #93
+judge wrong, execution correct:     #6, #60, #100
+```
+
+This means the two evaluators agree on the overall score but not on every sample. Execution evaluation remains the primary metric because it is deterministic and database-grounded. LLM-as-judge is used as a diagnostic layer for semantic risks such as missing `DISTINCT`, wrong aggregation grain, wrong literal values, or ordering mistakes that may not always be exposed by a fixed database instance.
+
+The raw judge JSONL is intentionally kept local because it contains LangSmith run IDs. The committed summary file contains aggregate counts and mismatch indexes only:
+
+```text
+outputs/eval/langsmith_judge_summary.json
+```
 
 ## Langfuse
 
@@ -513,12 +579,14 @@ outputs/
     final_report.txt
     final_failures.csv
     base_vs_adapter_comparison.csv
+    langsmith_judge_summary.json
 
 scripts/
   train.py
   evaluate.py
   analyze.py
   dashboard.py
+  judge.py
 ```
 
 ## Setup
